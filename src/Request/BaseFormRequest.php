@@ -6,7 +6,6 @@ namespace Dsxwk\Framework\HyperfHelper\Request;
 
 use Hyperf\Context\Context;
 use Hyperf\Contract\ValidatorInterface;
-use Hyperf\HttpServer\Router\Dispatched;
 use Hyperf\Validation\Contract\ValidatorFactoryInterface as ValidationFactory;
 use Hyperf\Validation\Request\FormRequest;
 
@@ -18,13 +17,6 @@ abstract class BaseFormRequest extends FormRequest
      * 保存当前的验证规则
      */
     protected array $currentRules = [];
-
-    public function __construct(protected $container)
-    {
-        if (!empty($action = $this->getAction())) $this->scene($action)->validateResolved();
-
-        return parent::__construct($container);
-    }
 
     /**
      * Determine if the user is authorized to make this request.
@@ -84,19 +76,5 @@ abstract class BaseFormRequest extends FormRequest
             $this->messages(),
             $this->attributes()
         );
-    }
-
-    /**
-     * 获取当前请求方法
-     *
-     * @return mixed|string
-     */
-    private function getAction(): mixed
-    {
-        $dispatched = $this->getAttribute(Dispatched::class);
-        if (!$dispatched || !$dispatched->isFound()) return '';
-        $callback = $dispatched->handler->callback;
-
-        return is_array($callback) ? $callback[1] : '__invoke';
     }
 }
